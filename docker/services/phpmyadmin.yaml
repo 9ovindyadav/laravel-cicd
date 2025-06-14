@@ -1,0 +1,13 @@
+services:
+  lci-phpmyadmin:
+    image: phpmyadmin/phpmyadmin:5.2
+    container_name: lci-phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: lci-mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "9001:80"
+    networks:
+      - lci_network

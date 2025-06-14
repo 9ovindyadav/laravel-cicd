@@ -1,0 +1,38 @@
+include:
+  - services/networks.yaml
+  - services/volumes.yaml
+  - services/redis.yaml
+  - services/mysql.yaml
+
+services:
+  scrm-ws:
+    image: nginx:1.27
+    container_name: scrm-ws
+    restart: always
+    depends_on:
+      - scrm-app
+    ports:
+      - "80:80"
+    volumes:
+      - scrm_public:/app/public
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      scrm_network:
+        aliases:
+          - docker.njcrm.in
+      
+  scrm-app:
+    image: ${CRM_IMAGE}
+    container_name: scrm-app
+    restart: always
+    environment:
+      - APP_ROLE=web
+    volumes:
+      - scrm_public:/app/public
+      - scrm_storage:/app/storage
+      - ../.env:/app/.env
+    depends_on:
+      - scrm-mysql
+      - scrm-redis
+    networks:
+      - scrm_network

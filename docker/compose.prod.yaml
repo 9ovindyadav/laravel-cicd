@@ -1,0 +1,7 @@
+include:
+  - services/networks.yaml
+  - services/volumes.yaml
+  - services/redis.yaml
+  - services/mysql.yaml
+  - services/phpmyadmin.yaml
+  - services/production-app.yaml

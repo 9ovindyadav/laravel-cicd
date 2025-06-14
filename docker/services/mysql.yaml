@@ -1,0 +1,18 @@
+services:
+  lci-mysql:
+    image: mysql:8.0-debian
+    container_name: lci-mysql
+    restart: always
+    ports:
+      - "9002:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+    volumes:
+      - lci_mysql:/var/lib/mysql
+      - ../mysql.cnf:/etc/mysql/conf.d/mysql.cnf
+      - ../initdb:/docker-entrypoint-initdb.d
+    networks:
+      - lci_network

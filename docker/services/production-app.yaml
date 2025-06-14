@@ -1,0 +1,73 @@
+services:
+  lci-ws:
+    image: nginx:1.27
+    container_name: lci-ws
+    restart: always
+    depends_on:
+      - lci-app
+    ports:
+      - "9000:80"
+    volumes:
+      - lci_public:/app/public
+      - ../nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      lci_network:
+        aliases:
+          - laravel-demo.in
+      
+  lci-app:
+    build:
+      context: ../../
+      dockerfile: docker/Dockerfile
+      target: prod
+    container_name: lci-app
+    restart: always
+    environment:
+      - APP_ROLE=web
+      - RUN_MIGRATIONS=true
+      - STORAGE_PERMISSION=true
+    volumes:
+      - lci_public:/app/public
+      - lci_storage:/app/storage
+      - ../../laravel-app/.env:/app/.env
+    depends_on:
+      - lci-mysql
+      - lci-redis
+    networks:
+      - lci_network
+  
+  lci-job:
+    build:
+      context: ../../
+      dockerfile: docker/Dockerfile
+      target: prod
+    container_name: lci-job
+    restart: always
+    environment:
+      - APP_ROLE=job
+    volumes:
+      - lci_storage:/app/storage
+      - ../../laravel-app/.env:/app/.env
+    depends_on:
+      - lci-mysql
+      - lci-redis
+    networks:
+      - lci_network
+  
+  lci-scheduler:
+    build:
+      context: ../../
+      dockerfile: docker/Dockerfile
+      target: prod
+    container_name: lci-scheduler
+    restart: always
+    environment:
+      - APP_ROLE=scheduler
+    volumes:
+      - lci_storage:/app/storage
+      - ../../laravel-app/.env:/app/.env
+    depends_on:
+      - lci-mysql
+      - lci-redis
+    networks:
+      - lci_network

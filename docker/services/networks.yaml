@@ -1,0 +1,4 @@
+networks:
+  lci_network:
+    name: lci_network
+    driver: bridge

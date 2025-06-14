@@ -1,0 +1,13 @@
+volumes:
+  lci_storage:
+    driver: local
+    name: lci_storage
+  lci_public:
+    driver: local
+    name: lci_public
+  lci_mysql:
+    driver: local
+    name: lci_mysql
+  lci_redis:
+    driver: local
+    name: lci_redis
