@@ -3,8 +3,6 @@ services:
     image: redis:7.4
     container_name: lci-redis
     restart: always
-    ports:
-      - "9003:6379"
     volumes:
       - lci_redis:/data
     networks:

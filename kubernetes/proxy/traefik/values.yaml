@@ -1,0 +1,87 @@
+# EntryPoints are the network listeners for incoming traffic.
+ports:
+  # Defines the HTTP entry point named 'web'
+  web:
+    port: 80
+    nodePort: 30080
+    redirections:
+      entryPoint:
+        to: websecure
+        scheme: https
+        permanent: true
+    proxyProtocol:
+      insecure: true
+      
+  # Defines the HTTPS entry point named 'websecure'
+  websecure:
+    port: 443
+    nodePort: 30443
+    proxyProtocol:
+      insecure: true
+    forwardedHeaders:
+      trustedIPs:
+      - 0.0.0.0/0
+      insecure: true
+
+ingressClass:
+  enabled: false
+
+providers:
+  kubernetesIngress:
+     enabled: false
+  kubernetesGateway:
+     enabled: true
+     experimentalChannel: true
+
+# Enable Observability
+logs:
+  general:
+    level: INFO
+  access:
+    enabled: true
+
+# Enables Prometheus for Metrics
+metrics:
+  prometheus:
+    enabled: true
+
+tolerations:
+- key: "node-role.kubernetes.io/control-plane"
+  operator: "Exists"
+  effect: "NoSchedule"
+  
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: gateway
+          operator: In
+          values:
+          - "true"
+
+service:
+  enabled: true
+  type: NodePort
+  externalTrafficPolicy: Local
+
+## Gateway Listeners
+gateway:
+  listeners:
+    web:           # HTTP listener that matches entryPoint `web`
+      port: 80
+      protocol: HTTP
+      namespacePolicy:
+        from: All
+
+    example-com:         # HTTPS listener that matches entryPoint `websecure`
+      port: 443
+      protocol: HTTPS  # TLS terminates inside Traefik
+      hostname: "*.example.com>"
+      namespacePolicy:
+        from: All
+      mode: Terminate
+      certificateRefs:    
+        - kind: Secret
+          name: example-com-tls  # the Secret we created before the installation
+          group: ""

@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: default
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: index-html
+              mountPath: /usr/share/nginx/html
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              cat <<EOF > /usr/share/nginx/html/index.html
+              <!DOCTYPE html>
+              <html>
+                <head>
+                  <title>Hello from NGINX</title>
+                </head>
+                <body>
+                  <h1>Hello, World!</h1>
+                  <p>Pod Name: $POD_NAME</p>
+                  <p>Namespace: $POD_NAMESPACE</p>
+                  <p>Pod IP: $POD_IP</p>
+                  <p>Pod IP: i havent noticed a downtime</p>
+                </body>
+              </html>
+              EOF
+              nginx -g 'daemon off;'
+      volumes:
+        - name: index-html
+          emptyDir: {}
