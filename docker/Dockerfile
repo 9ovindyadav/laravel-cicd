@@ -12,7 +12,7 @@ RUN npm install
 RUN npm run build
 
 # Base image
-FROM php:8.2-fpm AS base
+FROM php:8.2-fpm-bullseye AS base
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
