@@ -3,6 +3,11 @@ services:
     image: redis:7.4
     container_name: lci-redis
     restart: always
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - lci_redis:/data
     networks:

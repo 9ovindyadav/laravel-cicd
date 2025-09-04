@@ -1,9 +1,3 @@
-include:
-  - services/networks.yaml
-  - services/volumes.yaml
-  - services/redis.yaml
-  - services/mysql.yaml
-
 services:
   scrm-ws:
     image: nginx:1.27

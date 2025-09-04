@@ -102,15 +102,12 @@ CI/CD is a cornerstone of modern software development, enabling teams to deliver
         ```bash
         cp laravel-app/.env.example laravel-app/.env
         ```
-    3. Generate the `APP_KEY`
+    3. Start the app
         ```bash
-        php laravel-app/artisan key:generate
+        docker compose -f docker/compose.yaml --env-file laravel-app/.env up
         ```
-    4. Start the app
-        ```bash
-        docker compose -f docker/compose.prod.yaml --env-file laravel-app/.env up
-        ```
-    5. In Browser open [localhost:9000](http://localhost:9000)
+    4. In Browser open [localhost:9000](http://localhost:9000)
+    5. Sign Up with new user in local running application and check health status
 
 ## App containerization
 To containerize the application let's see what we need to run the application first.

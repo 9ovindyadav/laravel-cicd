@@ -31,8 +31,10 @@ services:
       - lci_storage:/app/storage
       - ../../laravel-app/.env:/app/.env
     depends_on:
-      - lci-mysql
-      - lci-redis
+      lci-mysql:
+        condition: service_healthy
+      lci-redis:
+        condition: service_healthy
     networks:
       - lci_network
   

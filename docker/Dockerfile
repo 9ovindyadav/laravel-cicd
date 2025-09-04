@@ -11,7 +11,7 @@ COPY ./laravel-app .
 RUN npm install 
 RUN npm run build
 
-# Prod stage
+# Base image
 FROM php:8.2-fpm AS base
 WORKDIR /app
 
@@ -65,6 +65,7 @@ RUN pecl install redis mcrypt xdebug \
 RUN docker-php-ext-configure imap --with-kerberos --with-imap-ssl \
     && docker-php-ext-install imap
 
+# Prod stage
 FROM base AS prod
 
 COPY ./laravel-app .

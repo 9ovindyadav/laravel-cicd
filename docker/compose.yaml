@@ -4,4 +4,4 @@ include:
   - services/redis.yaml
   - services/mysql.yaml
   - services/phpmyadmin.yaml
-  - services/production-app.yaml
+  - services/${APP_ENV}-app.yaml
