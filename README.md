@@ -24,7 +24,7 @@ CI/CD is a cornerstone of modern software development, enabling teams to deliver
 - Custom domain with HTTPS using Cloudflare DNS and SSL.
 - Infrastructure visibility using Portainer and ArgoCD dashboard.
 
-## Clone this repository
+## Repository
 ```bash
 git clone https://gitlab.com/9ovindyadav/laravel-cicd.git
 ```
@@ -168,6 +168,41 @@ Now to build and push the image follow these steps:
     ```bash
     docker push registry.gitlab.com/<username>/laravel-cicd:v0.0.1
     ```
+
+## Gitlab CICD Setup
+
+So what we are setting up in this CICD pipeline is build and deploy stage.
+
+1. Build
+    - Build a `laravel-cicd` docker image
+    - Push build image to `Gitlab container registry`
+2. Deploy
+    - Change new build image tag to `kubernetes/apps/lci/values.yaml` file
+    - make a commit and push in the gitlab repository
+    - ArgoCD will monitor the repository for configuration changes and apply to the Kubernetes cluster.
+
+Pipeline configuration is written in `gitlab-ci.yml` file placed at the root of the repository.
+
+Whenever you make new commit in repository and push to the `main` branch pipeline will get triggered which will start `build` and `deploy` jobs.
+
+Since these jobs are running in a docker container they need access to `Gitlab container registry` to push build images and `Gitlab repository` to new commit changes.
+
+These variables need to be create in gitlab so that pipeline can access credentials and run the jobs successfuly.
+
+**Go to**: `Gitlab Repository > Settings > CI/CD > Variables > Project variables`
+
+Create these project variables with visibility masked and flags expanded.
+
+```bash
+DOCKER_REGISTRY: registry.gitlab.com
+DOCKER_REGISTRY_USER: <gitlab username>
+DOCKER_REGISTRY_TOKEN: <personal-access-token> # token with read and write registry access
+
+GIT_REPO_USER: <gitlab username>
+GIT_REPO_TOKEN: <personal-access-token> # token with read and write repository access
+```
+
+Now whenever you make new commits and push to gitlab pipeline will get triggered and build the image and push it to container registry in your project at `Gitlab Repository > Deploy > Container registry > laravel-cicd` location.
 
 ## Server setup
 
@@ -477,27 +512,9 @@ Note: first make sure you are in `cd kubernetes/argocd` folder
     # Repositories
     kubectl apply -f repositories.yaml
     ```
-8. Set `root-app` for `App of Apps` pattern.
+8. Create `root-app` for `App of Apps` pattern.
     ```bash
     # Root app
     kubectl apply -f root-app.yaml
     ```
     This `root-app` will track `kubernetes/argocd/applications` folder and create all apps in argocd automatically. you just have to make a application file and commit changes to git.
-
-
-## Deployment Flow
-- `mysql` instance setup
-- details about all the config files
-- `laravel-app` create using helm chart
-
-
-## CI Pipeline
-
-## ArgoCD integration
-
-## Demo
-
-## Resources
-
-## Closing thoughts and Future work
-
