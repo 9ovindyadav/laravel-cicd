@@ -10,7 +10,7 @@ https:
     domains:
       - "lci.example.com"
 imageRegistry: gitlab-registry
-image: registry.gitlab.com/9ovindyadav/laravel-cicd:main-5af485 # your build image path
+image: registry.gitlab.com/9ovindyadav/laravel-cicd:main-2b7091 # your build image path
 env:
   APP_NAME: Laravel
   APP_ENV: production
