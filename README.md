@@ -24,6 +24,11 @@ CI/CD is a cornerstone of modern software development, enabling teams to deliver
 - Custom domain with HTTPS using Cloudflare DNS and SSL.
 - Infrastructure visibility using Portainer and ArgoCD dashboard.
 
+## Clone this repository
+```bash
+git clone https://gitlab.com/9ovindyadav/laravel-cicd.git
+```
+
 ## Project structure
 - `laravel-app` folder contains our application code which we are going to deploy.
     ```bash

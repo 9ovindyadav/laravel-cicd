@@ -1,20 +1,20 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: laravel-app
+  name: phpmyadmin
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: https://gitlab.com/9ovindyadav/laravel-cicd.git
     targetRevision: HEAD
-    path: kubernetes/apps/laravel
+    path: kubernetes/apps/phpmyadmin
     helm:
       valueFiles:
       - values.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: laravel
+    namespace: default
   syncPolicy:
     automated:
       prune: true

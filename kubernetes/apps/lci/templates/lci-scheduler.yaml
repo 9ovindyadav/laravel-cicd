@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduler
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scheduler
+  template:
+    metadata:
+      labels:
+        app: scheduler
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.imageRegistry }}-secret
+      containers:
+        - name: scheduler
+          image: {{ .Values.image }}
+          env:
+            - name: APP_ROLE
+              value: "scheduler"
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /var/www/storage
+            - name: env-secret
+              mountPath: /var/www/.env
+              subPath: .env
+      volumes:
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-storage-pvc
+        - name: env-secret
+          secret:
+            secretName: env-secret

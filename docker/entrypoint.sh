@@ -1,7 +1,7 @@
 #!/bin/sh
 
 if [ "$STORAGE_PERMISSION" = "true" ]; then
-  chmod -R 777 /app/storage/
+  chmod -R 777 /var/www/storage/
 fi
 
 # Run migrations if needed
@@ -25,7 +25,7 @@ case "$APP_ROLE" in
   
     mkdir -p /var/spool/cron/crontabs
 
-    echo "* * * * * /usr/local/bin/php /app/artisan schedule:work >> /var/log/cron.log 2>&1" > /var/spool/cron/crontabs/root
+    echo "* * * * * /usr/local/bin/php /var/www/artisan schedule:work >> /var/log/cron.log 2>&1" > /var/spool/cron/crontabs/root
 
     chmod 600 /var/spool/cron/crontabs/root
 

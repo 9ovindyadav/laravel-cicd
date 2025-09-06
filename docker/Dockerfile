@@ -1,19 +1,19 @@
 # PHP libraries
 FROM composer:latest AS composer_build
-WORKDIR /app
+WORKDIR /var/www
 COPY ./laravel-app .
 RUN composer install --ignore-platform-reqs --no-scripts
 
 # JS Build
 FROM node:latest AS node_build
-WORKDIR /app
+WORKDIR /var/www
 COPY ./laravel-app .
 RUN npm install 
 RUN npm run build
 
 # Base image
 FROM php:8.2-fpm-bullseye AS base
-WORKDIR /app
+WORKDIR /var/www
 
 RUN apt-get update && apt-get install -y \
     libpng-dev \
@@ -70,8 +70,8 @@ FROM base AS prod
 
 COPY ./laravel-app .
 
-COPY --from=node_build /app/public/build /app/public/build
-COPY --from=composer_build /app/vendor /app/vendor
+COPY --from=node_build /var/www/public/build /var/www/public/build
+COPY --from=composer_build /var/www/vendor /var/www/vendor
 
 # Copy entrypoint script
 COPY ./docker/entrypoint.sh /entrypoint.sh

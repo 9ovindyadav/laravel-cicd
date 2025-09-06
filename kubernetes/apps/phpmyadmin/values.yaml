@@ -1,0 +1,7 @@
+httpRoute: phpmyadmin.example.com
+
+dbServers:
+  - name: lci-db
+    server: mysql-svc
+  - name: test-db
+    server: 192.168.1.1

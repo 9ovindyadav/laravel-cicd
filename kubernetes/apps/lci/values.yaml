@@ -1,0 +1,38 @@
+namespace: lci
+name: lci
+
+imageRegistries:
+  - name: gitlab-registry
+    url: "registry.gitlab.com"
+    username: "9ovindyadav" # your username
+    password: "<personal-access-token>" # token with read and write registry access
+
+https:
+  - sectionName: example-com
+    domains:
+      - "lci.example.com"
+
+imageRegistry: gitlab-registry
+
+image: registry.gitlab.com/9ovindyadav/laravel-cicd:v0.0.1 # your build image path
+
+env:
+  APP_NAME=Laravel
+  APP_ENV=production
+  APP_KEY=base64:l2svn89quPLcQSMNGqG8pM6GWnIxw4Cls5DwSxRTidE=
+  APP_DEBUG=true
+  APP_URL=http://localhost:8000
+  
+  DB_CONNECTION=mysql
+  DB_HOST=mysql-svc
+  DB_PORT=3306
+  DB_DATABASE=lci-db
+  DB_USERNAME=govind
+  DB_PASSWORD="LCIapp@123"
+    
+nfs:
+  server: <nfs-server-ip>
+  path: <mount-path>
+  storage: 5Gi
+redis:
+  storage: 1Gi

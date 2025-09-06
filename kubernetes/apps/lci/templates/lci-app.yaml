@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.imageRegistry }}-secret
+      initContainers:
+        - name: copy-public
+          image: {{ .Values.image }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              mkdir -p /mnt/public
+              cp -r /var/www/public/* /mnt/public/ || true
+              chown -R root:www-data /mnt/public
+              chmod -R 777 /mnt/public
+              
+          volumeMounts:
+            - name: shared-public
+              mountPath: /mnt/public
+            - name: shared-storage
+              mountPath: /var/www/storage
+            - name: env-secret
+              mountPath: /var/www/.env
+              subPath: .env
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: nginx.conf
+            - name: shared-public
+              mountPath: /var/www/public
+            - name: shared-storage
+              mountPath: /var/www/storage
+
+        - name: php-fpm
+          image: {{ .Values.image }}
+          env:
+            - name: APP_ROLE
+              value: "web"
+            - name: RUN_SEEDERS
+              value: "true"
+            - name: STORAGE_LINK
+              value: "true"
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /var/www/storage
+            - name: shared-public
+              mountPath: /var/www/public
+              # readOnly: true
+            - name: env-secret
+              mountPath: /var/www/.env
+              subPath: .env
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  curl -s http://localhost/ | grep -q "<meta http-equiv=\"refresh\" content=\"0;url='https://localhost/login'\""
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2   
+            failureThreshold: 60
+            successThreshold: 1 
+
+      volumes:
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-storage-pvc
+        - name: shared-public
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-public-pvc
+        - name: env-secret
+          secret:
+            secretName: env-secret
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+       
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-svc
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: app
+  type: ClusterIP
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
