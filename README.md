@@ -420,6 +420,66 @@ If your DNS setup was working. when [nginx-demo.example.com](https://nginx-demo.
 
 ![Nginx demo](assets/nginx-demo.png)
 
+### ArgoCD setup
+
+Note: first make sure you are in `cd kubernetes/argocd` folder
+
+1. Installation
+    ```bash
+    kubectl create namespace argocd
+    
+    kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+    ```
+
+2. Edit configmap to disable https in argocd for nginx-gateway
+    ```bash
+    kubectl edit configmap argocd-cmd-params-cm -n argocd
+    ```
+3. Place the following line
+    ```yaml
+    data:
+    server.insecure: "true"
+    ```
+4. Rollout the deployment
+    ```bash
+    kubectl rollout restart deployment argocd-server -n argocd
+    ```
+
+5. Create a route
+    ```bash
+    cd kubernetes/argocd
+
+    kubectl apply -f route.yaml
+    ```
+6. Login info
+    - Go to browser and open the argocd url
+        ```yaml
+        User - admin
+        Password - <we have to get from secrets>
+        ```
+
+    - Get the password from secrets
+        ```bash
+        kubectl get secrets/argocd-initial-admin-secret -n argocd -o yaml
+        ```
+    - Copy the password , it's a base64 encoded string we have decode it first
+        ```bash
+        echo "<password>" | base64 --decode
+        ```
+    - Update `admin` password in argoCD for more security. 
+7. Setup repository
+    ```bash
+    # Repositories
+    kubectl apply -f repositories.yaml
+    ```
+8. Set `root-app` for `App of Apps` pattern.
+    ```bash
+    # Root app
+    kubectl apply -f root-app.yaml
+    ```
+    This `root-app` will track `kubernetes/argocd/applications` folder and create all apps in argocd automatically. you just have to make a application file and commit changes to git.
+
+
 ## Deployment Flow
 - `mysql` instance setup
 - details about all the config files

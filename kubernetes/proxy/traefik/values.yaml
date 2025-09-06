@@ -1,6 +1,6 @@
-# EntryPoints are the network listeners for incoming traffic.
+# EntryPoints for incoming traffic.
 ports:
-  # Defines the HTTP entry point named 'web'
+  # HTTP entry point
   web:
     port: 80
     nodePort: 30080
@@ -12,7 +12,7 @@ ports:
     proxyProtocol:
       insecure: true
       
-  # Defines the HTTPS entry point named 'websecure'
+  # HTTPS entry point
   websecure:
     port: 443
     nodePort: 30443
@@ -77,7 +77,7 @@ gateway:
     example-com:         # HTTPS listener that matches entryPoint `websecure`
       port: 443
       protocol: HTTPS  # TLS terminates inside Traefik
-      hostname: "*.example.com>"
+      hostname: "*.example.com"
       namespacePolicy:
         from: All
       mode: Terminate
